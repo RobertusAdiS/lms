@@ -48,14 +48,20 @@ A small, easy-to-customize Learning Management System built with Laravel, Blade,
    php artisan migrate
    ```
 
-5. Install and build the front-end assets:
+5. Create the public storage symlink (used for uploaded files):
+
+   ```bash
+   php artisan storage:link
+   ```
+
+6. Install and build the front-end assets:
 
    ```bash
    npm install
    npm run build
    ```
 
-6. Start the application:
+7. Start the application:
 
    ```bash
    php artisan serve
