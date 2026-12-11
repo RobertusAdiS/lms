@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['assignment_id', 'student_id', 'content', 'file_path', 'score', 'feedback', 'submitted_at', 'graded_at'])]
 class Submission extends Model
@@ -50,5 +51,15 @@ class Submission extends Model
     public function isGraded(): bool
     {
         return $this->graded_at !== null;
+    }
+
+    /**
+     * Delete the submission's uploaded file, if any.
+     */
+    public function deleteFile(): void
+    {
+        if ($this->file_path) {
+            Storage::disk('public')->delete($this->file_path);
+        }
     }
 }

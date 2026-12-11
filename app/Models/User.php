@@ -71,4 +71,17 @@ class User extends Authenticatable
     {
         return $this->hasMany(Submission::class, 'student_id');
     }
+
+    /**
+     * Delete every file owned by the user before deleting the account.
+     *
+     * A teacher owns classroom files; a student owns submission files.
+     * Database cascades remove the records without firing Eloquent events,
+     * so the files must be removed explicitly first.
+     */
+    public function deleteFiles(): void
+    {
+        $this->teachingClassrooms()->get()->each(fn (Classroom $classroom) => $classroom->deleteFiles());
+        $this->submissions()->get()->each(fn (Submission $submission) => $submission->deleteFile());
+    }
 }

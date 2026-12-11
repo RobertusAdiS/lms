@@ -50,6 +50,7 @@ class ProfileController extends Controller
 
         Auth::logout();
 
+        $user->deleteFiles();
         $user->delete();
 
         $request->session()->invalidate();

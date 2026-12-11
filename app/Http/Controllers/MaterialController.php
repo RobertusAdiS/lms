@@ -100,10 +100,7 @@ class MaterialController extends Controller
     {
         $this->authorize('delete', $material);
 
-        if ($material->file_path) {
-            Storage::disk('public')->delete($material->file_path);
-        }
-
+        $material->deleteFile();
         $material->delete();
 
         return redirect()

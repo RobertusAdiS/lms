@@ -88,7 +88,14 @@ No extra packages are used beyond Laravel, Breeze, and their default dependencie
 
 ### SQLite alternative
 
-For a quick local run without MySQL, set `DB_CONNECTION=sqlite` in `.env` (the other `DB_*` values can stay), then:
+For a quick local run without MySQL, change these two values in `.env`:
+
+```dotenv
+DB_CONNECTION=sqlite
+DB_DATABASE=database/database.sqlite
+```
+
+`DB_DATABASE` is relative to the project root, and the other `DB_*` values are ignored by the SQLite driver. Make sure the `pdo_sqlite` PHP extension is enabled, create the database file, then migrate:
 
 ```bash
 touch database/database.sqlite
@@ -144,7 +151,7 @@ php artisan serve
 
 ## Testing
 
-The test suite uses an in-memory SQLite database (see `phpunit.xml`), so it does not touch your development database:
+The test suite uses an in-memory SQLite database (see `phpunit.xml`), so it does not touch your development database. It also disables Vite, so `php artisan test` works on a fresh clone before `npm run build`:
 
 ```bash
 php artisan test

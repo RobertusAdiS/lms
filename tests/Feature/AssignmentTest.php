@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Assignment;
 use App\Models\Classroom;
+use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -45,5 +47,42 @@ class AssignmentTest extends TestCase
         ])->assertForbidden();
 
         $this->assertDatabaseMissing('assignments', ['title' => 'Sneaky Assignment']);
+    }
+
+    public function test_assignment_max_score_must_be_at_least_one(): void
+    {
+        $classroom = Classroom::factory()->create();
+
+        $this->actingAs($classroom->teacher)->post(route('assignments.store', $classroom), [
+            'title' => 'Invalid Assignment',
+            'due_at' => now()->addWeek()->format('Y-m-d H:i:s'),
+            'max_score' => 0,
+        ])->assertSessionHasErrors('max_score');
+
+        $this->assertDatabaseMissing('assignments', ['title' => 'Invalid Assignment']);
+    }
+
+    public function test_max_score_cannot_be_lowered_below_a_recorded_score(): void
+    {
+        $classroom = Classroom::factory()->create();
+        $assignment = Assignment::factory()->for($classroom)->create(['max_score' => 100]);
+        $student = User::factory()->student()->create();
+        $classroom->students()->attach($student);
+
+        Submission::factory()->for($assignment)->for($student, 'student')->create([
+            'score' => 80,
+            'graded_at' => now(),
+        ]);
+
+        $this->actingAs($classroom->teacher)
+            ->put(route('assignments.update', [$classroom, $assignment]), [
+                'title' => $assignment->title,
+                'instructions' => $assignment->instructions,
+                'due_at' => $assignment->due_at->format('Y-m-d H:i:s'),
+                'max_score' => 50,
+            ])
+            ->assertSessionHasErrors('max_score');
+
+        $this->assertSame(100, $assignment->refresh()->max_score);
     }
 }

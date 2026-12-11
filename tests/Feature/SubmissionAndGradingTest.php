@@ -123,6 +123,19 @@ class SubmissionAndGradingTest extends TestCase
         $this->assertNull($submission->refresh()->score);
     }
 
+    public function test_score_cannot_be_below_zero(): void
+    {
+        $submission = Submission::factory()->create(['score' => null, 'graded_at' => null]);
+        $teacher = $submission->assignment->classroom->teacher;
+
+        $this->actingAs($teacher)->put(route('grades.update', $submission), [
+            'score' => -1,
+            'feedback' => 'Negative points.',
+        ])->assertSessionHasErrors('score');
+
+        $this->assertNull($submission->refresh()->score);
+    }
+
     public function test_student_cannot_grade_or_view_others_submission(): void
     {
         $classroom = Classroom::factory()->create();

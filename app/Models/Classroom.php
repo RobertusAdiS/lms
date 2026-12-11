@@ -60,4 +60,17 @@ class Classroom extends Model
 
         return $code;
     }
+
+    /**
+     * Delete every uploaded file in the classroom.
+     *
+     * Call this before deleting the classroom. Database cascades remove the
+     * materials and assignments without firing Eloquent events, so their
+     * files must be removed explicitly first.
+     */
+    public function deleteFiles(): void
+    {
+        $this->materials()->get()->each(fn (Material $material) => $material->deleteFile());
+        $this->assignments()->get()->each(fn (Assignment $assignment) => $assignment->deleteFiles());
+    }
 }

@@ -6,13 +6,13 @@
 
 **Architecture:** A single vanilla Laravel app (MVC) using Breeze (Blade) for auth, Eloquent models, resourceful controllers, Blade views, and policies/middleware for role-based access. Files stored on the local `public` disk; MySQL/MariaDB via `.env`; demo data via seeders.
 
-**Tech Stack:** Latest stable Laravel (PHP 8.2+), Breeze (Blade stack), Tailwind CSS, Vite, MySQL/MariaDB (SQLite optional), PHPUnit feature tests.
+**Tech Stack:** Latest stable Laravel (PHP 8.3+), Breeze (Blade stack), Tailwind CSS, Vite, MySQL/MariaDB (SQLite optional), PHPUnit feature tests.
 
 **Spec:** `docs/superpowers/specs/2026-12-10-customizable-lms-design.md` (read it before starting; it is the source of truth).
 
 ## Global Constraints
 
-- Latest stable Laravel at build time; PHP 8.2+; use current Laravel conventions.
+- Latest stable Laravel at build time; PHP 8.3+; use current Laravel conventions.
 - Stack: Blade + Tailwind + Laravel Breeze (Blade). No extra packages beyond framework/Breeze/default deps.
 - Vanilla MVC, minimal abstraction. A buyer must trace `route -> controller -> model -> view`.
 - Roles: `users.role` is `teacher` or `student` (validated). Authorization enforced via middleware/policies/gates (explicit).
@@ -27,7 +27,7 @@
 
 - Resubmitting a graded assignment before due clears `score/feedback/graded_at` and returns status to submitted (no stale grade) — see Task 6 tests.
 - A POSTed submission after `due_at` is rejected and not saved (controller-level, not only hidden button) — see Task 6 tests.
-- Invalid grading/score: score `< 0`, score `> max_score`, or `max_score < 1` is rejected by validation — see Task 5/6 tests.
+- Invalid grading/score: score `< 0`, score `> max_score`, or `max_score < 1` is rejected by validation — see Task 6 tests.
 - Empty content: submission with neither text nor file, and material with no body/file/link, is rejected — see Task 4/6 tests.
 - Authorization: a student cannot access/grade another class's submission, and a student cannot hit teacher routes — see Task 3/6 tests.
 
@@ -294,7 +294,7 @@ ws: assignment show has submission form (text + file) when student & not past du
 - Delivers the "sellable package" requirements from spec.
 
 - [ ] **Step 1: Write README**
-  Include: what it is (customizable LMS for final-year students), tech stack, features, roles, requirements (PHP 8.2+, Composer, Node 18+/20+, MySQL/MariaDB; XAMPP/Laragon noted), install steps (clone/copy, `composer install`, `cp .env.example .env`, set DB, `php artisan key:generate`, `php artisan migrate --seed`, `php artisan storage:link`, `npm install`, `npm run build` or `npm run dev`, `php artisan serve`), demo logins (`teacher@example.com` / `password`, `student@example.com` / `password`, demo join code), how to customize (APP_NAME/logo in layout, Tailwind theme in `tailwind.config.js` + `resources/css/app.css`, roles/labels in code, add fields via migration+$fillable+form+view), common troubleshooting (storage link, vite manifest, DB connection), test command.
+  Include: what it is (customizable LMS for final-year students), tech stack, features, roles, requirements (PHP 8.3+, Composer, Node 20.19+/22.12+, MySQL/MariaDB; XAMPP/Laragon noted), install steps (clone/copy, `composer install`, `cp .env.example .env`, set DB, `php artisan key:generate`, `php artisan migrate --seed`, `php artisan storage:link`, `npm install`, `npm run build` or `npm run dev`, `php artisan serve`), demo logins (`teacher@example.com` / `password`, `student@example.com` / `password`, demo join code), how to customize (APP_NAME/logo in layout, Tailwind theme in `tailwind.config.js` + `resources/css/app.css`, roles/labels in code, add fields via migration+$fillable+form+view), common troubleshooting (storage link, vite manifest, DB connection), test command.
 - [ ] **Step 2: Run full test suite**
   Run: `php artisan test` Expected: PASS (all feature tests).
 - [ ] **Step 3: Run build**

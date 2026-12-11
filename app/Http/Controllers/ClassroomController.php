@@ -103,6 +103,7 @@ class ClassroomController extends Controller
     {
         $this->authorize('delete', $classroom);
 
+        $classroom->deleteFiles();
         $classroom->delete();
 
         return redirect()

@@ -111,10 +111,7 @@ class AssignmentController extends Controller
     {
         $this->authorize('delete', $assignment);
 
-        if ($assignment->attachment_path) {
-            Storage::disk('public')->delete($assignment->attachment_path);
-        }
-
+        $assignment->deleteFiles();
         $assignment->delete();
 
         return redirect()
