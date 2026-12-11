@@ -35,9 +35,22 @@ class FileCleanupTest extends TestCase
             'file_path' => 'submissions/answer.pdf',
         ]);
 
+        $otherClassroom = Classroom::factory()->create();
+        $otherMaterial = Material::factory()->for($otherClassroom)->create([
+            'file_path' => 'materials/other-class.pdf',
+        ]);
+
         Storage::disk('public')->put($material->file_path, 'material');
         Storage::disk('public')->put($assignment->attachment_path, 'brief');
         Storage::disk('public')->put($submission->file_path, 'answer');
+        Storage::disk('public')->put($otherMaterial->file_path, 'other');
+
+        Storage::disk('public')->assertExists([
+            $material->file_path,
+            $assignment->attachment_path,
+            $submission->file_path,
+            $otherMaterial->file_path,
+        ]);
 
         $this->actingAs($classroom->teacher)
             ->delete(route('classrooms.destroy', $classroom))
@@ -46,11 +59,13 @@ class FileCleanupTest extends TestCase
         Storage::disk('public')->assertMissing($material->file_path);
         Storage::disk('public')->assertMissing($assignment->attachment_path);
         Storage::disk('public')->assertMissing($submission->file_path);
+        Storage::disk('public')->assertExists($otherMaterial->file_path);
 
         $this->assertDatabaseMissing('classrooms', ['id' => $classroom->id]);
         $this->assertDatabaseMissing('materials', ['id' => $material->id]);
         $this->assertDatabaseMissing('assignments', ['id' => $assignment->id]);
         $this->assertDatabaseMissing('submissions', ['id' => $submission->id]);
+        $this->assertDatabaseHas('materials', ['id' => $otherMaterial->id]);
     }
 
     public function test_deleting_assignment_removes_its_attachment_and_submission_files(): void
@@ -71,6 +86,11 @@ class FileCleanupTest extends TestCase
 
         Storage::disk('public')->put($assignment->attachment_path, 'brief');
         Storage::disk('public')->put($submission->file_path, 'answer');
+
+        Storage::disk('public')->assertExists([
+            $assignment->attachment_path,
+            $submission->file_path,
+        ]);
 
         $this->actingAs($classroom->teacher)
             ->delete(route('assignments.destroy', [$classroom, $assignment]))
@@ -100,6 +120,11 @@ class FileCleanupTest extends TestCase
         Storage::disk('public')->put($material->file_path, 'material');
         Storage::disk('public')->put($assignment->attachment_path, 'brief');
 
+        Storage::disk('public')->assertExists([
+            $material->file_path,
+            $assignment->attachment_path,
+        ]);
+
         $this->actingAs($classroom->teacher)
             ->delete('/profile', ['password' => 'password'])
             ->assertRedirect('/');
@@ -124,6 +149,8 @@ class FileCleanupTest extends TestCase
         ]);
 
         Storage::disk('public')->put($submission->file_path, 'answer');
+
+        Storage::disk('public')->assertExists($submission->file_path);
 
         $this->actingAs($student)
             ->delete('/profile', ['password' => 'password'])

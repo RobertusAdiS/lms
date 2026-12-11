@@ -28,7 +28,7 @@
 - Resubmitting a graded assignment before due clears `score/feedback/graded_at` and returns status to submitted (no stale grade) — see Task 6 tests.
 - A POSTed submission after `due_at` is rejected and not saved (controller-level, not only hidden button) — see Task 6 tests.
 - Invalid grading/score: score `< 0`, score `> max_score`, or `max_score < 1` is rejected by validation — see Task 6 tests.
-- Empty content: submission with neither text nor file, and material with no body/file/link, is rejected — see Task 4/6 tests.
+- Empty content: submission with neither text nor file, and material with no body/file/link, is rejected — see Task 5/6 tests.
 - Authorization: a student cannot access/grade another class's submission, and a student cannot hit teacher routes — see Task 3/6 tests.
 
 ## File Structure (map before coding)

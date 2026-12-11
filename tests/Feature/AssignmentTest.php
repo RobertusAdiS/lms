@@ -85,4 +85,28 @@ class AssignmentTest extends TestCase
 
         $this->assertSame(100, $assignment->refresh()->max_score);
     }
+
+    public function test_max_score_can_be_lowered_to_the_highest_recorded_score(): void
+    {
+        $classroom = Classroom::factory()->create();
+        $assignment = Assignment::factory()->for($classroom)->create(['max_score' => 100]);
+        $student = User::factory()->student()->create();
+        $classroom->students()->attach($student);
+
+        Submission::factory()->for($assignment)->for($student, 'student')->create([
+            'score' => 80,
+            'graded_at' => now(),
+        ]);
+
+        $this->actingAs($classroom->teacher)
+            ->put(route('assignments.update', [$classroom, $assignment]), [
+                'title' => $assignment->title,
+                'instructions' => $assignment->instructions,
+                'due_at' => $assignment->due_at->format('Y-m-d H:i:s'),
+                'max_score' => 80,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(80, $assignment->refresh()->max_score);
+    }
 }

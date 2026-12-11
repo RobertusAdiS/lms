@@ -37,7 +37,7 @@ Build a small, customizable Learning Management System (LMS) sold as a source-co
 
 ## Constraints
 
-- **Stack (decided):** latest stable Laravel (PHP 8.2+ as required by that release), Blade templates, Tailwind CSS, Laravel Breeze (Blade) for auth scaffolding kept simple.
+- **Stack (decided):** latest stable Laravel (PHP 8.3+ as required by Laravel 13), Blade templates, Tailwind CSS, Laravel Breeze (Blade) for auth scaffolding kept simple.
 - **No extra packages** beyond framework/Breeze and their default dependencies.
 - **Database:** MySQL/MariaDB configured via `.env` (works with XAMPP/Laragon). SQLite optional for quick local run if the buyer prefers.
 - **Storage:** local public disk for uploaded files (`php artisan storage:link`).
@@ -150,7 +150,7 @@ Resourceful controllers where natural; named routes; route middleware for `auth`
 Repository contents:
 - Laravel app source (app/, resources/, routes/, database/, config/, etc.).
 - `.env.example` configured for MySQL (`DB_DATABASE=lms`, etc.) with sensible defaults.
-- `README.md` with: requirements (PHP 8.2+, Composer, Node 18+/20+, MySQL/MariaDB), step-by-step install for XAMPP/Laragon and generic, `storage:link` note, how to run (serve + vite build/dev), demo logins, default roles, how to customize (app name, logo, colors, adding fields), and common troubleshooting.
+- `README.md` with: requirements (PHP 8.3+, Composer, Node 20.19+/22.12+, MySQL/MariaDB), step-by-step install for XAMPP/Laragon and generic, `storage:link` note, how to run (serve + vite build/dev), demo logins, default roles, how to customize (app name, logo, colors, adding fields), and common troubleshooting.
 - `database/seeders` producing demo data.
 - `LICENSE`/sale note as the author prefers (placeholder).
 
