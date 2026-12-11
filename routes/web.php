@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\ClassroomController;
 use App\Http\Controllers\ClassroomJoinController;
+use App\Http\Controllers\GradeController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SubmissionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -47,6 +50,31 @@ Route::middleware('auth')->group(function () {
     Route::get('/classrooms/{classroom}/materials/{material}', [MaterialController::class, 'show'])
         ->scopeBindings()
         ->name('materials.show');
+
+    // Assignments: teachers manage them, class members view them.
+    Route::middleware('role.teacher')->group(function () {
+        Route::get('/classrooms/{classroom}/assignments/create', [AssignmentController::class, 'create'])->name('assignments.create');
+        Route::post('/classrooms/{classroom}/assignments', [AssignmentController::class, 'store'])->name('assignments.store');
+        Route::get('/classrooms/{classroom}/assignments/{assignment}/edit', [AssignmentController::class, 'edit'])->scopeBindings()->name('assignments.edit');
+        Route::put('/classrooms/{classroom}/assignments/{assignment}', [AssignmentController::class, 'update'])->scopeBindings()->name('assignments.update');
+        Route::delete('/classrooms/{classroom}/assignments/{assignment}', [AssignmentController::class, 'destroy'])->scopeBindings()->name('assignments.destroy');
+    });
+
+    Route::get('/classrooms/{classroom}/assignments/{assignment}', [AssignmentController::class, 'show'])
+        ->scopeBindings()
+        ->name('assignments.show');
+
+    // Students submit (or resubmit) their work before the due date.
+    Route::post('/assignments/{assignment}/submissions', [SubmissionController::class, 'store'])
+        ->middleware('role.student')
+        ->name('submissions.store');
+
+    // Teachers grade submissions.
+    Route::middleware('role.teacher')->group(function () {
+        Route::get('/assignments/{assignment}/submissions', [GradeController::class, 'index'])->name('grades.index');
+        Route::get('/submissions/{submission}', [GradeController::class, 'show'])->name('grades.show');
+        Route::put('/submissions/{submission}/grade', [GradeController::class, 'update'])->name('grades.update');
+    });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

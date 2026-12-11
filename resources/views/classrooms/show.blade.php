@@ -112,7 +112,7 @@
                     <div class="flex items-center justify-between">
                         <h3 class="text-lg font-medium text-gray-900">{{ __('Assignments') }}</h3>
 
-                        @if (auth()->user()->isTeacher() && auth()->id() === $classroom->teacher_id && Route::has('assignments.create'))
+                        @if (auth()->user()->isTeacher() && auth()->id() === $classroom->teacher_id)
                             <a href="{{ route('assignments.create', $classroom) }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
                                 {{ __('Add Assignment') }}
                             </a>
@@ -126,15 +126,37 @@
                             @foreach ($classroom->assignments as $assignment)
                                 <li class="py-3 flex items-center justify-between gap-4">
                                     <div>
-                                        @if (Route::has('assignments.show'))
-                                            <a href="{{ route('assignments.show', [$classroom, $assignment]) }}" class="font-medium text-gray-900 hover:underline">
-                                                {{ $assignment->title }}
-                                            </a>
-                                        @else
-                                            <span class="font-medium text-gray-900">{{ $assignment->title }}</span>
-                                        @endif
-                                        <p class="text-xs text-gray-500">{{ __('Due') }} {{ $assignment->due_at->format('M j, Y g:i A') }}</p>
+                                        <a href="{{ route('assignments.show', [$classroom, $assignment]) }}" class="font-medium text-gray-900 hover:underline">
+                                            {{ $assignment->title }}
+                                        </a>
+                                        <p class="text-xs text-gray-500">
+                                            {{ __('Due') }} {{ $assignment->due_at->format('M j, Y g:i A') }}
+                                            @if ($assignment->isPastDue())
+                                                · <span class="text-red-600">{{ __('Closed') }}</span>
+                                            @endif
+                                        </p>
                                     </div>
+
+                                    @if (auth()->user()->isTeacher() && auth()->id() === $classroom->teacher_id)
+                                        <div class="flex items-center gap-3">
+                                            <a href="{{ route('grades.index', $assignment) }}" class="text-sm text-indigo-600 hover:text-indigo-500">
+                                                {{ __('Submissions') }}
+                                            </a>
+                                            <a href="{{ route('assignments.edit', [$classroom, $assignment]) }}" class="text-sm text-gray-600 hover:text-gray-500">
+                                                {{ __('Edit') }}
+                                            </a>
+
+                                            <form method="POST" action="{{ route('assignments.destroy', [$classroom, $assignment]) }}"
+                                                  onsubmit="return confirm('{{ __('Delete this assignment? This also removes all of its submissions.') }}');">
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="text-sm text-red-600 hover:text-red-500">
+                                                    {{ __('Delete') }}
+                                                </button>
+                                            </form>
+                                        </div>
+                                    @endif
                                 </li>
                             @endforeach
                         </ul>
