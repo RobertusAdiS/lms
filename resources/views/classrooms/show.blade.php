@@ -63,7 +63,7 @@
                     <div class="flex items-center justify-between">
                         <h3 class="text-lg font-medium text-gray-900">{{ __('Materials') }}</h3>
 
-                        @if (auth()->user()->isTeacher() && auth()->id() === $classroom->teacher_id && Route::has('materials.create'))
+                        @if (auth()->user()->isTeacher() && auth()->id() === $classroom->teacher_id)
                             <a href="{{ route('materials.create', $classroom) }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
                                 {{ __('Add Material') }}
                             </a>
@@ -77,15 +77,29 @@
                             @foreach ($classroom->materials as $material)
                                 <li class="py-3 flex items-center justify-between gap-4">
                                     <div>
-                                        @if (Route::has('materials.show'))
-                                            <a href="{{ route('materials.show', [$classroom, $material]) }}" class="font-medium text-gray-900 hover:underline">
-                                                {{ $material->title }}
-                                            </a>
-                                        @else
-                                            <span class="font-medium text-gray-900">{{ $material->title }}</span>
-                                        @endif
+                                        <a href="{{ route('materials.show', [$classroom, $material]) }}" class="font-medium text-gray-900 hover:underline">
+                                            {{ $material->title }}
+                                        </a>
                                         <p class="text-xs text-gray-500">{{ $material->created_at->diffForHumans() }}</p>
                                     </div>
+
+                                    @if (auth()->user()->isTeacher() && auth()->id() === $classroom->teacher_id)
+                                        <div class="flex items-center gap-3">
+                                            <a href="{{ route('materials.edit', [$classroom, $material]) }}" class="text-sm text-gray-600 hover:text-gray-500">
+                                                {{ __('Edit') }}
+                                            </a>
+
+                                            <form method="POST" action="{{ route('materials.destroy', [$classroom, $material]) }}"
+                                                  onsubmit="return confirm('{{ __('Delete this material?') }}');">
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="text-sm text-red-600 hover:text-red-500">
+                                                    {{ __('Delete') }}
+                                                </button>
+                                            </form>
+                                        </div>
+                                    @endif
                                 </li>
                             @endforeach
                         </ul>
